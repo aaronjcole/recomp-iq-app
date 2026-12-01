@@ -17,6 +17,9 @@ The live `/assets/Premium-CGw4YfbK.js` bundle contains its updated verification 
 restore messaging. The owner approved the additional web-only enlarged-text and
 active-subscriber Restore fixes. Restore reuses the same authenticated verification
 and transaction-finishing path; no new billing endpoint or entitlement bypass was added.
+The fix commit is `cd45c11`; the owner published it. Verified the live
+`/assets/Premium-BVrp5B5t.js` contains restore-only mode, the responsive preview grid
+and wrapping purchase buttons. No further Base44 publish is needed for that code.
 
 Automated evidence: 510 security, 345 fitness, 15 contract, 22 native and 56 browser
 checks pass. The final responsive preview-grid adjustment also passed all four
