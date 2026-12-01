@@ -89,7 +89,7 @@ export default function Premium() {
   const { canAccess, hasBundleAccess, testerAccess, isLoading, isUnavailable, releaseFlags } = usePremiumAccess();
 
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 space-y-5 break-words">
       <ChildTopBar title="Premium features" />
 
       <Card className="border-line bg-panel">
@@ -112,7 +112,7 @@ export default function Premium() {
         </CardContent>
       </Card>
 
-      {!hasBundleAccess && !testerAccess && <PremiumPaywall />}
+      <PremiumPaywall restoreOnly={hasBundleAccess || testerAccess} />
 
       <div className="space-y-3" aria-label="Premium feature catalog">
         {FEATURES.filter((feature) => feature.key !== PREMIUM_FEATURES.AI_LIFESTYLE_COACH || featureFlags.lifestyleCoach).map((feature) => {
@@ -120,11 +120,11 @@ export default function Premium() {
           const available = canAccess(key);
           return (
             <Card key={key} className="border-line bg-panel">
-              <CardContent className="flex gap-3 p-4">
+              <CardContent className="flex flex-wrap gap-3 p-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal/15 text-teal">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </div>
-                <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="min-w-0 flex-1 basis-48 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-semibold">{title}</h2>
                     <PremiumBadge />
@@ -133,7 +133,7 @@ export default function Premium() {
                   <div
                     role="group"
                     aria-label={`${title} preview`}
-                    className="grid grid-cols-2 gap-2 pt-1"
+                    className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2 pt-1"
                   >
                     {preview.map((item) => (
                       <div key={item.label} className="rounded-xl border border-lineSoft bg-panel2/50 px-3 py-2.5">

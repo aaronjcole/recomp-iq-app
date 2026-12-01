@@ -61,7 +61,7 @@ async function verifyAndFinish(bridge, purchase) {
   await bridge.finishTransaction(purchase.transactionId).catch(() => {});
 }
 
-export default function PremiumPaywall() {
+export default function PremiumPaywall({ restoreOnly = false } = {}) {
   const { user } = useAuth();
   const { refresh, isUnavailable } = usePremiumAccess();
   const { toast } = useToast();
@@ -87,7 +87,7 @@ export default function PremiumPaywall() {
 
   useEffect(() => {
     const bridge = getNativeIapBridge();
-    if (!bridgeAvailable || !bridge) return undefined;
+    if (restoreOnly || !bridgeAvailable || !bridge) return undefined;
     setProducts(null);
     setPricesUnavailable(false);
     if (typeof bridge.getProducts !== "function") {
@@ -134,7 +134,7 @@ export default function PremiumPaywall() {
       clearTimeout(deadline);
       window.removeEventListener("recompone:iap-products-updated", update);
     };
-  }, [bridgeAvailable, priceAttempt]);
+  }, [bridgeAvailable, priceAttempt, restoreOnly]);
 
   const plans = premiumPlans({ storeKit: bridgeAvailable, products, purchasePath });
 
@@ -205,6 +205,22 @@ export default function PremiumPaywall() {
     }
   }
 
+  const restoreControl = purchasePath !== "unavailable" && (
+    <Button
+      variant="outline"
+      className="h-auto w-full whitespace-normal border-line text-center"
+      disabled={!bridgeAvailable || isBusy}
+      onClick={handleRestore}
+    >
+      <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+      {bridgeAvailable ? "Restore Purchases" : "Restore Purchases (in iOS app)"}
+    </Button>
+  );
+
+  // Keep recovery available after unlocking, without offering another purchase
+  // or making restore depend on loading the product catalog.
+  if (restoreOnly) return bridgeAvailable ? restoreControl : null;
+
   return (
     <div className="space-y-4">
       <Card className="border-line bg-panel">
@@ -261,12 +277,12 @@ export default function PremiumPaywall() {
                 <p className="text-sm text-muted-foreground" role="status">{plan.description}</p>
               )}
               {plan.badge && (
-                <span className="inline-flex items-center rounded-full bg-teal/15 px-2.5 py-1 text-xs font-medium text-teal">
+                <span className="inline-flex max-w-full items-center break-words rounded-full bg-teal/15 px-2.5 py-1 text-xs font-medium text-teal">
                   {plan.badge}
                 </span>
               )}
               <Button
-                className="w-full"
+                className="h-auto w-full whitespace-normal break-words text-center"
                 disabled={!bridgeAvailable || isBusy || !plan.purchasable}
                 onClick={() => handlePlanSelect(plan.productId)}
               >
@@ -280,17 +296,7 @@ export default function PremiumPaywall() {
       </div>
 
       {/* With no store to restore from, a restore control would only mislead. */}
-      {purchasePath !== "unavailable" && (
-        <Button
-          variant="outline"
-          className="h-auto w-full whitespace-normal border-line text-center"
-          disabled={!bridgeAvailable || isBusy}
-          onClick={handleRestore}
-        >
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
-          {bridgeAvailable ? "Restore Purchases" : "Restore Purchases (in iOS app)"}
-        </Button>
-      )}
+      {restoreControl}
 
       {/* The Apple billing terms (App Store guideline 3.1.2) belong wherever the
           subscription can be bought: the iOS app, or the web page pointing to it.

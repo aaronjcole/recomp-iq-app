@@ -10,6 +10,53 @@ Work top to bottom. The background is in [apple-premium-launch.md](apple-premium
 Fixed identifiers: bundle ID `com.base6a68bb922bf88da5ec767da3.app`, App Store Connect app
 `6803546092`, EAS project `@promptlabllc/recompone-app`.
 
+## December 1, 2026 billing-checklist verification
+
+Reviewed the newer Base44-synced `main` at `4cf55d4`, not just the November checkout.
+The live `/assets/Premium-CGw4YfbK.js` bundle contains its updated verification and
+restore messaging. The owner approved the additional web-only enlarged-text and
+active-subscriber Restore fixes. Restore reuses the same authenticated verification
+and transaction-finishing path; no new billing endpoint or entitlement bypass was added.
+
+Automated evidence: 510 security, 345 fitness, 15 contract, 22 native and 56 browser
+checks pass. The final responsive preview-grid adjustment also passed all four
+320px/390px default/200%-text layout cases. Browser checks include Monthly/Annual
+verification-before-finish, reload persistence, cancellation/retry, rejected
+verification, successful and repeated Restore, wrong-account/no-purchase refusal,
+bounded price loading and free-account navigation/footer clearance on all five tabs.
+These are simulated StoreKit/API responses, NOT successful live Apple transactions.
+Browser font scaling is not proof of physical-iPhone accessibility or safe areas.
+
+Native build **9**, source `4cf55d4`, includes Base44's newer restore-without-product-
+catalog and purchase-event fixes that build 8 lacks. EAS build
+`bfc751c3-d085-4de4-9a80-05fbdc05ca13` finished using included December credits
+(0/15 iOS builds used beforehand). Private upload
+`46da3925-a32d-4054-8a84-fd8451c10093` targets existing internal group **Beta**;
+at this checkpoint it is queued. Do not call it installable until Apple reports
+`VALID`/`IN_BETA_TESTING`. No public App Review submission/release was requested.
+
+Owner-only checks remaining, using a regular non-tester account:
+
+1. Publish the additional web fixes in Base44; install build 9 once available.
+2. Before purchasing, inspect both Apple purchase sheets and cancel; confirm the
+   app stays locked and can retry. With no purchase history, Restore must stay locked.
+3. Complete Monthly in TestFlight; compare actual price/period, confirm unlock,
+   force-close/reopen, then test Restore twice. Keep the same RecompOne and Apple accounts.
+4. Confirm recovery after reinstall (sync any pending logs first; do not delete the
+   RecompOne account). A different non-Premium RecompOne account must not inherit access.
+5. Test Annual purchase/trial with an independently eligible Apple sandbox identity;
+   a second RecompOne login alone does not create Apple trial eligibility.
+6. Check actual notch/home-indicator clearance, enlarged text and readable messages.
+
+No real Apple purchase, production health-data write, account reset or deletion was
+performed by the agent. Live Apple server credentials/allowlist behavior still need
+a real TestFlight transaction; automated mocks do not validate those secrets.
+
+Incidental audit result: ESLint's development-only `cross-spawn@7.0.6` has a newly
+reported [Windows batch-command advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m).
+This is not an iPhone runtime dependency; no unrelated dependency changes were made
+as part of the approved UI fixes. Do not characterize the entire dependency audit as clean.
+
 ## November 20, 2026 readiness review
 
 ### Premium price-loading follow-up
