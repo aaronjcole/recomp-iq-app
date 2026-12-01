@@ -20,6 +20,9 @@ const PRUNE_MARGIN_MS = HOUR_MS;
 // drawn from one bucket.
 export const AI_QUOTA_FEATURES = {
   COACH: "coach",
+  TRAINING_BLOCK: "training_block",
+  WEEKLY_AUTOPILOT: "weekly_autopilot",
+  MEAL_SWAP: "meal_swap",
   MEAL_PLAN_AI_VARIETY: "meal_plan_ai_variety",
   BODY_COMPOSITION: "body_composition",
   FOOD_PHOTO: "food_photo",
@@ -62,6 +65,9 @@ export const AI_FEATURE_QUOTAS = {
   // while a script that uploads without analyzing is still capped.
   [AI_QUOTA_FEATURES.BODY_COMPOSITION_UPLOAD]: { hourly: 18, daily: 45 },
   [AI_QUOTA_FEATURES.FOOD_PHOTO_UPLOAD]: { hourly: 30, daily: 90 },
+  [AI_QUOTA_FEATURES.TRAINING_BLOCK]: { hourly: 10, daily: 30 },
+  [AI_QUOTA_FEATURES.WEEKLY_AUTOPILOT]: { hourly: 12, daily: 40 },
+  [AI_QUOTA_FEATURES.MEAL_SWAP]: { hourly: 40, daily: 120 },
   [AI_QUOTA_FEATURES.COACH]: COACH_QUOTA
 };
 
@@ -71,6 +77,9 @@ export const AI_FEATURE_QUOTAS = {
 // also stops accepting work once every account together has used its day.
 export const AI_FEATURE_DAILY_CEILINGS = {
   [AI_QUOTA_FEATURES.COACH]: 500,
+  [AI_QUOTA_FEATURES.TRAINING_BLOCK]: 500,
+  [AI_QUOTA_FEATURES.WEEKLY_AUTOPILOT]: 500,
+  [AI_QUOTA_FEATURES.MEAL_SWAP]: 1500,
   [AI_QUOTA_FEATURES.MEAL_PLAN_AI_VARIETY]: 200,
   [AI_QUOTA_FEATURES.BODY_COMPOSITION]: 100,
   [AI_QUOTA_FEATURES.FOOD_PHOTO]: 800,
@@ -175,7 +184,7 @@ export function rankReservation(rows, ownId, limits, { now = Date.now(), truncat
 
 /** Retry-After seconds for a rejected quota, as a header-ready string. */
 export function quotaRetryAfterSeconds(reason) {
-  return reason === "daily" ? "86400" : "3600";
+  return reason === "daily" || reason === "ceiling" ? "86400" : "3600";
 }
 
 /**

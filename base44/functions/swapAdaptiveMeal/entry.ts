@@ -4,9 +4,12 @@ import {
   buildMealSwap,
   normalizeSwapRequest
 } from '../../shared/adaptiveMealPlanDomain.js';
-import { json, safeErrorDetails } from "../../shared/httpUtils.js";
+import { json, readBoundedJson, safeErrorDetails, statusOf } from "../../shared/httpUtils.js";
+import { AI_QUOTA_FEATURES } from "../../shared/coachRateLimitDomain.js";
+import { planningQuotaResponse } from "../../shared/planningRequestLimit.js";
 import { PREMIUM_FEATURES, resolvePremiumAccess } from "../../shared/premiumDomain.js";
 import { loadPremiumAccessRecords } from "../../shared/entitlementAccess.js";
+import { ownedQuery } from "../../shared/ownerScope.js";
 
 // The SDK reads data.message || data.detail, never data.error, so user-facing
 // text is sent under both keys.
@@ -15,10 +18,19 @@ function failure(message, status) {
 }
 
 export default async function(req) {
+  if (req.method !== "POST") {
+    return json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "POST" } });
+  }
+  const maxBytes = 8_000;
+  if (Number(req.headers.get("content-length")) > maxBytes) return failure("Request is too large", 413);
+
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
-    if (!user) return json({ error: 'Unauthorized' }, { status: 401 });
+    const user = await base44.auth.me().catch((error) => {
+      if ([401, 403].includes(statusOf(error))) return null;
+      throw error;
+    });
+    if (!user?.id) return failure("Unauthorized", 401);
 
     // Same Premium gate as generateAdaptiveMealPlan, checked before the body is
     // read. A failed entitlement read throws into the 500 below (fails closed).
@@ -29,15 +41,22 @@ export default async function(req) {
 
     // Swaps are keyed by slot and the replaced meal's calories, so AI-variety
     // meals (ids outside the catalog) can be swapped too.
+    const body = await readBoundedJson(req, maxBytes);
+    if (body.status) return failure(body.message, body.status);
     let request;
     try {
-      request = normalizeSwapRequest(await req.json());
+      request = normalizeSwapRequest(body.value);
     } catch (error) {
       if (error instanceof MealPlanRequestError) return failure(error.message, 400);
-      if (error instanceof SyntaxError) return failure('A JSON request body is required', 400);
       throw error;
     }
 
+    const limited = await planningQuotaResponse(base44, user.id, AI_QUOTA_FEATURES.MEAL_SWAP);
+    if (limited) return limited;
+    const [preferences] = await base44.entities.UserPreferences.filter(ownedQuery(user.id), "-created_date", 1);
+    if (Array.isArray(preferences?.safety_flags) && preferences.safety_flags.length > 0) {
+      return failure("Meal planning is paused while safety guidance is active. Review your plan with a qualified professional.", 409);
+    }
     const meal = buildMealSwap(request);
     if (!meal) {
       return failure('No compatible swap available for this meal', 404);

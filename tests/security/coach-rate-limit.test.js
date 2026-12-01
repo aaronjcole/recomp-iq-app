@@ -15,6 +15,16 @@ import {
   reserveFeatureRequest
 } from "../../base44/shared/coachRateLimitDomain.js";
 import { accountDeletionPlan } from "../../base44/shared/accountDeletionDomain.js";
+import { readBoundedJson } from "../../base44/shared/httpUtils.js";
+
+const requestWithBody = (body) => new Request("https://example.test/", { method: "POST", body });
+
+test("bounded JSON counts actual UTF-8 bytes and rejects malformed input", async () => {
+  assert.deepEqual(await readBoundedJson(requestWithBody('{"name":"é"}'), 13), { value: { name: "é" } });
+  assert.equal((await readBoundedJson(requestWithBody('{"name":"é"}'), 12)).status, 413);
+  assert.equal((await readBoundedJson(requestWithBody('{'), 13)).status, 400);
+  assert.equal((await readBoundedJson(requestWithBody(new Uint8Array([34, 255, 34])), 13)).status, 400);
+});
 
 const repoRoot = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const NOW = Date.parse("2026-08-03T18:00:00.000Z");

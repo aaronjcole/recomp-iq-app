@@ -27,6 +27,10 @@ function addDays(dateString, days) {
   return date.toISOString().slice(0, 10);
 }
 
+export function autopilotWeekStart(weekEnd) {
+  return addDays(weekEnd, -6);
+}
+
 function withinPeriod(date, start, end) {
   return validDateString(date) && date >= start && date <= end;
 }
@@ -328,7 +332,7 @@ export function buildWeeklyAutopilotReview({
   if (!strategy || typeof strategy !== "object") {
     throw new AutopilotRequestError("A current strategy is required");
   }
-  const weekStart = addDays(weekEnd, -6);
+  const weekStart = autopilotWeekStart(weekEnd);
   const periodLogs = newestByKey(
     (Array.isArray(logs) ? logs : []).filter((log) => withinPeriod(log?.date, weekStart, weekEnd)),
     (log) => log.date

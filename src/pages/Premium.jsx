@@ -86,7 +86,7 @@ function presentFeature(feature, releaseFlags) {
 }
 
 export default function Premium() {
-  const { canAccess, hasAnyAccess, testerAccess, isLoading, isUnavailable, releaseFlags } = usePremiumAccess();
+  const { canAccess, hasBundleAccess, testerAccess, isLoading, isUnavailable, releaseFlags } = usePremiumAccess();
 
   return (
     <div className="space-y-5">
@@ -112,7 +112,7 @@ export default function Premium() {
         </CardContent>
       </Card>
 
-      {!hasAnyAccess && !testerAccess && <PremiumPaywall />}
+      {!hasBundleAccess && !testerAccess && <PremiumPaywall />}
 
       <div className="space-y-3" aria-label="Premium feature catalog">
         {FEATURES.filter((feature) => feature.key !== PREMIUM_FEATURES.AI_LIFESTYLE_COACH || featureFlags.lifestyleCoach).map((feature) => {
@@ -146,12 +146,12 @@ export default function Premium() {
                     {available && to ? "Access granted · available now" : available ? "Access granted · rollout in progress" : "Available to approved testers — contact us to request access"}
                   </p>
                   {available && to && (
-                    <Button asChild variant="outline" size="sm" className="mt-2 w-full border-line">
+                    <Button asChild variant="outline" size="sm" className="mt-2 h-auto w-full whitespace-normal border-line text-center">
                       <Link to={to}>{actionLabel} <ArrowRight aria-hidden="true" /></Link>
                     </Button>
                   )}
                   {!available && (
-                    <Button asChild variant="outline" size="sm" className="mt-2 w-full border-line">
+                    <Button asChild variant="outline" size="sm" className="mt-2 h-auto w-full whitespace-normal border-line text-center">
                       <a href={SUPPORT_REQUEST_MAILTO}>Request {title} access <ArrowRight aria-hidden="true" /></a>
                     </Button>
                   )}

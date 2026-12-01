@@ -1,7 +1,7 @@
 {
   "name": "CoachRequestUsage",
   "type": "object",
-  "description": "Minimal server-only reservations used to enforce shared AI and photo-upload quotas. No prompts, photos or health data are stored.",
+  "description": "Minimal server-only reservations for feature request quotas. No prompts, photos or health data are stored.",
   "properties": {
     "description": {
       "type": "string",
@@ -23,9 +23,12 @@
         "body_composition",
         "food_photo",
         "body_composition_upload",
-        "food_photo_upload"
+        "food_photo_upload",
+        "training_block",
+        "weekly_autopilot",
+        "meal_swap"
       ],
-      "description": "Paid-inference or photo-upload feature this reservation belongs to, so one feature's quota cannot consume another's."
+      "description": "Feature this reservation belongs to, so one feature's quota cannot consume another's."
     },
     "request_id": {
       "type": "string",

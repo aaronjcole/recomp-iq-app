@@ -56,7 +56,9 @@ async function verifyAndFinish(bridge, purchase) {
     transactionId: purchase.transactionId,
     productId: purchase.productId
   });
-  await bridge.finishTransaction(purchase.transactionId);
+  // Apple verification already persisted access. Leave the transaction pending
+  // for StoreKit to redeliver if finishing fails, but still refresh access.
+  await bridge.finishTransaction(purchase.transactionId).catch(() => {});
 }
 
 export default function PremiumPaywall() {
@@ -95,6 +97,7 @@ export default function PremiumPaywall() {
     }
     let active = true;
     let timer = null;
+    let hasPrices = false;
     // One overall deadline, not four consecutive 30-second bridge timeouts.
     const deadline = setTimeout(() => {
       active = false;
@@ -102,25 +105,26 @@ export default function PremiumPaywall() {
       setProducts([]);
       setPricesUnavailable(true);
     }, 12000);
+    const acceptPrices = (result) => {
+      if (!active || !Array.isArray(result?.products) || !result.products.length) return false;
+      hasPrices = true;
+      clearTimeout(timer);
+      clearTimeout(deadline);
+      setProducts(result.products);
+      return true;
+    };
     const attempt = () => {
       Promise.resolve().then(() => bridge.getProducts())
         .then((result) => {
-          if (!active) return;
-          const available = Array.isArray(result?.products) ? result.products : [];
-          if (!available.length) throw new Error("No products yet");
-          clearTimeout(deadline);
-          setProducts(available);
+          if (!hasPrices && !acceptPrices(result)) throw new Error("No products yet");
         })
         .catch(() => {
-          if (!active) return;
-          timer = setTimeout(attempt, 1000);
+          if (active && !hasPrices) timer = setTimeout(attempt, 1000);
         });
     };
     const update = () => {
       if (!active) return;
-      Promise.resolve().then(() => bridge.getProducts()).then((result) => {
-        if (active && Array.isArray(result?.products) && result.products.length) setProducts(result.products);
-      }).catch(() => {});
+      Promise.resolve().then(() => bridge.getProducts()).then(acceptPrices).catch(() => {});
     };
     window.addEventListener("recompone:iap-products-updated", update);
     attempt();
@@ -152,10 +156,11 @@ export default function PremiumPaywall() {
       }
       await verifyAndFinish(bridge, result);
       const access = await refresh();
-      if (!access.hasBundleAccess) throw new Error("Premium access was not confirmed");
-      toast({ title: "Premium unlocked", description: "Your subscription is active." });
+      toast(access.hasBundleAccess
+        ? { title: "Premium unlocked", description: "Your subscription is active." }
+        : { title: "Purchase verified", description: "Premium status couldn’t refresh. Use Restore Purchases to check again." });
     } catch {
-      toast({ title: "Purchase incomplete", description: "The purchase was not completed." });
+      toast({ title: "Purchase not confirmed", description: "If Apple completed the purchase, use Restore Purchases to recover access." });
     } finally {
       setIsBusy(false);
     }
@@ -184,12 +189,15 @@ export default function PremiumPaywall() {
         }
       }
       const access = await refresh();
-      toast({
-        title: access.hasBundleAccess ? "Purchases restored" : "No active purchase found",
-        description: verified > 0 && access.hasBundleAccess
-          ? "Your Premium access has been restored."
-          : "No previous purchases were found."
-      });
+      if (access.hasBundleAccess) {
+        toast({ title: "Premium is active", description: "Your account has Premium access." });
+      } else if (verified > 0) {
+        toast({ title: "Purchase verified", description: "Premium status couldn’t refresh. Try Restore Purchases again." });
+      } else if (purchases.length > 0) {
+        toast({ title: "Restore could not verify access", description: "Check that you’re signed into the RecompOne account used to subscribe, then try again." });
+      } else {
+        toast({ title: "No active purchase found", description: "Check the Apple Account you used to subscribe." });
+      }
     } catch {
       toast({ title: "Restore failed", description: "Could not restore purchases. Try again later." });
     } finally {
@@ -275,7 +283,7 @@ export default function PremiumPaywall() {
       {purchasePath !== "unavailable" && (
         <Button
           variant="outline"
-          className="w-full border-line"
+          className="h-auto w-full whitespace-normal border-line text-center"
           disabled={!bridgeAvailable || isBusy}
           onClick={handleRestore}
         >

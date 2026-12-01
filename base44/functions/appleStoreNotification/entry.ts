@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.48';
 import { secrets } from 'base44:runtime';
 import { verifyAppleNotificationJws, verifyInnerJws } from "../../shared/appleJwsVerify.js";
 import { appleNotificationTarget, planAppleNotificationUpdates } from "../../shared/appleNotificationDomain.js";
+import { readBoundedJson, safeErrorDetails } from "../../shared/httpUtils.js";
 
 // App Store Server Notifications V2 webhook.
 // Configure in App Store Connect to POST to:
@@ -26,18 +27,18 @@ export default async function(req) {
 
   const base44 = createClientFromRequest(req);
 
-  let raw;
-  try {
-    raw = await req.text();
-  } catch {
-    return json({ error: "Could not read request body" }, { status: 400 });
+  const body = await readBoundedJson(req, 64_000);
+  if (body.status) return json({ error: body.message }, { status: body.status });
+  const signedPayload = body.value?.signedPayload;
+  if (typeof signedPayload !== "string" || !signedPayload) {
+    return json({ error: "A signed Apple notification is required" }, { status: 400 });
   }
 
   // Verify the JWS signature and certificate chain before trusting the payload.
   let notification;
   let leafKey;
   try {
-    const verified = await verifyAppleNotificationJws(raw);
+    const verified = await verifyAppleNotificationJws(signedPayload);
     notification = verified.payload;
     leafKey = verified.leafKey;
   } catch {
@@ -81,7 +82,7 @@ export default async function(req) {
 
     return json({ ok: true });
   } catch (error) {
-    console.error("appleStoreNotification processing failed", error?.message);
+    console.error("appleStoreNotification processing failed", safeErrorDetails(error));
     return json({ error: "Could not process notification" }, { status: 500 });
   }
 }

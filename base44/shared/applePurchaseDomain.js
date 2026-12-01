@@ -58,13 +58,11 @@ export function appleTransactionVerification(transactionInfo, {
 
   // Revocation indicates a refund or voided purchase.
   const revoked = Boolean(transactionInfo.revocationDate || transactionInfo.revocationReason);
-  const expiresMs = transactionInfo.expiresDate ? Number(transactionInfo.expiresDate) : null;
-  const expired = expiresMs !== null && Number.isFinite(expiresMs) && expiresMs <= nowMs;
-
-  const isValid = !revoked && !expired;
-  const expiresAt = expiresMs !== null && Number.isFinite(expiresMs)
-    ? new Date(expiresMs).toISOString()
-    : null;
+  // Both accepted StoreKit products are subscriptions, not lifetime purchases.
+  const expiresMs = transactionInfo.expiresDate;
+  const hasExpiry = Number.isSafeInteger(expiresMs) && expiresMs > 0 && expiresMs <= 8.64e15;
+  const isValid = !revoked && hasExpiry && expiresMs > nowMs;
+  const expiresAt = hasExpiry ? new Date(expiresMs).toISOString() : null;
 
   return {
     isValid,

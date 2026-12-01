@@ -255,9 +255,11 @@ export function RecompOneWebView() {
     });
 
     try {
-      const connect = connectStoreRef.current;
-      if (!connect) throw new Error("Store closed");
-      await connect();
+      if (request.action === "getProducts" || request.action === "requestPurchase") {
+        const connect = connectStoreRef.current;
+        if (!connect) throw new Error("Store closed");
+        await connect();
+      }
       if (request.action === "getProducts") {
         sendResponse({
           source: BRIDGE_SOURCE,
@@ -290,6 +292,7 @@ export function RecompOneWebView() {
         // A deferred purchase (Ask to Buy, pending payment) sends no event;
         // release it so the web is answered and later purchases can start.
         const requestId = request.requestId;
+        if (pendingPurchaseRef.current?.requestId !== requestId) return;
         clearTimeout(purchaseGraceTimerRef.current ?? undefined);
         purchaseGraceTimerRef.current = setTimeout(() => {
           if (pendingPurchaseRef.current?.requestId !== requestId) return;
@@ -300,6 +303,8 @@ export function RecompOneWebView() {
       }
 
       if (request.action === "restorePurchases") {
+        // Restoring an owned subscription does not need a successful price lookup.
+        await initConnection();
         const purchases = await getAvailablePurchases({ onlyIncludeActiveItemsIOS: true });
         const results = purchases
           .map(rememberPurchase)
@@ -329,7 +334,9 @@ export function RecompOneWebView() {
         result: { finished: true }
       });
     } catch (error) {
-      if (request.action === "requestPurchase") pendingPurchaseRef.current = null;
+      if (request.action === "requestPurchase" && pendingPurchaseRef.current?.requestId === request.requestId) {
+        pendingPurchaseRef.current = null;
+      }
       fail(safeBridgeError(error));
     }
   }, [rememberPurchase, sendResponse]);

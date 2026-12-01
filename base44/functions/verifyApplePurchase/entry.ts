@@ -2,7 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.48';
 import { secrets } from 'base44:runtime';
 import { deriveAppleAppAccountToken } from "../../shared/appleAppAccountToken.js";
 import { appleEnvironmentDecision, mapAppleProductId, isAppleStoreProduct } from "../../shared/premiumDomain.js";
-import { json, safeErrorDetails, statusOf } from "../../shared/httpUtils.js";
+import { json, readBoundedJson, safeErrorDetails, statusOf } from "../../shared/httpUtils.js";
 import {
   appAccountTokenMatches,
   appleEntitlementWrite,
@@ -101,7 +101,7 @@ async function verifyWithApple(transactionId, expectedProductId) {
   for (const host of hosts) {
     const candidate = await fetch(
       `${host}/inApps/v1/transactions/${encodedTransactionId}`,
-      { headers: { Authorization: `Bearer ${jwt}` } }
+      { headers: { Authorization: `Bearer ${jwt}` }, signal: AbortSignal.timeout(10_000) }
     );
     if (candidate.status === 404) continue;
     res = candidate;
@@ -151,17 +151,14 @@ export default async function(req) {
     return json({ error: "Request is too large" }, { status: 413 });
   }
 
-  let body;
-  try {
-    body = await req.json();
-  } catch {
-    return json({ error: "A JSON request body is required" }, { status: 400 });
-  }
+  const parsed = await readBoundedJson(req, MAX_BODY_BYTES);
+  if (parsed.status) return json({ error: parsed.message }, { status: parsed.status });
+  const body = parsed.value;
 
   const transactionId = typeof body?.transactionId === "string" ? body.transactionId.trim() : "";
   const productId = typeof body?.productId === "string" ? body.productId.trim() : "";
 
-  if (!transactionId) return json({ error: "transactionId is required" }, { status: 400 });
+  if (!/^\d{1,128}$/.test(transactionId)) return json({ error: "A valid Apple transaction ID is required" }, { status: 400 });
   // Only the two configured Apple StoreKit product IDs are accepted.
   if (!productId || !isAppleStoreProduct(productId)) {
     return json({ error: "productId is not recognized" }, { status: 400 });

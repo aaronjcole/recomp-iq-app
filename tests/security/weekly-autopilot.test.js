@@ -17,7 +17,8 @@ test("Weekly Autopilot verifies server entitlement before reading fitness histor
   assert.match(server, /Cache-Control", "no-store"/);
   assert.match(server, /import \{ loadPremiumAccessRecords \} from "\.\.\/\.\.\/shared\/entitlementAccess\.js"/);
   assert.match(server, /PREMIUM_FEATURES\.WEEKLY_AUTOPILOT/);
-  assert.match(server, /created_by_id:\s*userId/);
+  assert.match(server, /ownedQuery\(userId, query\)/);
+  assert.match(server, /planningQuotaResponse\(base44, user\.id, AI_QUOTA_FEATURES\.WEEKLY_AUTOPILOT\)/);
   assert.doesNotMatch(server, /InvokeLLM/);
   assert.doesNotMatch(server, /\bemail\b/i);
 

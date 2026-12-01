@@ -300,7 +300,9 @@ test("AI variety output is bounded, length-capped and falls back day by day", ()
 test("meal swaps validate a bounded request and do not require a catalog id", () => {
   const server = read("base44/functions/swapAdaptiveMeal/entry.ts");
   assert.match(server, /user = await base44\.auth\.me\(\)/);
-  assert.match(server, /normalizeSwapRequest\(await req\.json\(\)\)/, "the swap body must go through the shared validator");
+  assert.match(server, /await readBoundedJson\(req, maxBytes\)/, "the swap body must have a byte limit");
+  assert.match(server, /normalizeSwapRequest\(body\.value\)/, "the swap body must go through the shared validator");
+  assert.match(server, /planningQuotaResponse\(base44, user\.id, AI_QUOTA_FEATURES\.MEAL_SWAP\)/);
   assert.match(server, /status: 400|failure\(error\.message, 400\)/);
   assert.doesNotMatch(server, /\bemail\b/i);
 

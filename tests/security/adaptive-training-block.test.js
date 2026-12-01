@@ -17,7 +17,8 @@ test("adaptive training verifies server entitlement before reading training hist
   assert.match(server, /Cache-Control", "no-store"/);
   assert.match(server, /import \{ loadPremiumAccessRecords \} from "\.\.\/\.\.\/shared\/entitlementAccess\.js"/);
   assert.match(server, /PREMIUM_FEATURES\.TRAINING_PLANNING/);
-  assert.match(server, /created_by_id:\s*userId/);
+  assert.match(server, /ownedQuery\(userId, query\)/);
+  assert.match(server, /planningQuotaResponse\(base44, user\.id, AI_QUOTA_FEATURES\.TRAINING_BLOCK\)/);
   assert.match(server, /preferences\?\.safety_flags/);
   assert.doesNotMatch(server, /InvokeLLM/);
   assert.doesNotMatch(server, /\bemail\b/i);

@@ -119,10 +119,12 @@ test("an active, matching Apple transaction verifies with its lineage, expiry an
   });
   // A transaction without an originalTransactionId falls back to the id the client sent.
   assert.equal(verify(signedTransaction({ originalTransactionId: undefined })).originalTransactionId, "txn-1");
-  // A non-expiring transaction stays valid with no expiry.
-  const lifetime = verify(signedTransaction({ expiresDate: undefined }));
-  assert.equal(lifetime.isValid, true);
-  assert.equal(lifetime.expiresAt, null);
+  // These StoreKit products are subscriptions; never grant indefinite access.
+  for (const expiresDate of [undefined, null, "invalid", 0, 9e15]) {
+    const invalid = verify(signedTransaction({ expiresDate }));
+    assert.equal(invalid.isValid, false);
+    assert.equal(invalid.expiresAt, null);
+  }
   // The signed environment wins; the answering endpoint is only the fallback.
   assert.equal(verify(signedTransaction({ environment: "Sandbox" })).environment, "Sandbox");
   assert.equal(verify(signedTransaction({ environment: undefined }), { answeredBySandbox: true }).environment, "Sandbox");
@@ -186,10 +188,8 @@ test("a verified purchase writes the internal bundle entitlement for the caller,
       data: { status: "active", expires_at: verification.expiresAt, external_transaction_id: "orig-1" }
     }
   );
-  // A non-expiring purchase does not write an expiry.
-  const lifetime = verify(signedTransaction({ expiresDate: undefined }));
-  const created = appleEntitlementWrite(null, { ownerId: "user-1", entitlementProductId, verification: lifetime });
-  assert.equal(Object.hasOwn(created.data, "expires_at"), false);
+  assert.equal(verification.isValid, true);
+  assert.ok(verification.expiresAt);
 });
 
 test("verifyApplePurchase wires the shared purchase decisions and never trusts the client", () => {
@@ -423,7 +423,8 @@ test("appleStoreNotification verifies signatures and applies only the shared pla
     resolve(repoRoot, "base44/functions/appleStoreNotification/entry.ts"),
     "utf8"
   );
-  const verifyAt = source.indexOf("await verifyAppleNotificationJws(raw)");
+  assert.match(source, /const signedPayload = body\.value\?\.signedPayload/);
+  const verifyAt = source.indexOf("await verifyAppleNotificationJws(signedPayload)");
   const targetAt = source.indexOf('appleNotificationTarget(transactionInfo, secrets.get("APPLE_BUNDLE_ID"))');
   const lookupAt = source.indexOf("PremiumEntitlement.filter(\n      target.query,");
   const planAt = source.indexOf("planAppleNotificationUpdates(notificationType, transactionInfo, existing)");
