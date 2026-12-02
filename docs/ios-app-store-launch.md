@@ -114,6 +114,30 @@ Primary sources checked December 2:
 Provider inventory is not proof of which provider a particular InvokeLLM request
 uses. Do not claim this audit is legal approval or final App Review acceptance.
 
+### Incidental dependency alerts during push
+
+GitHub reported 10 repository dependency alerts on December 2 (2 critical,
+2 high, 5 moderate, 1 low). This is not a count of confirmed exploitable iOS
+runtime vulnerabilities. Read-only `npm audit --omit=dev` found 4 affected web
+packages in one `ws` advisory chain (`@base44/sdk` → socket.io-client →
+engine.io-client → ws), and 8 affected packages in the Expo dependency tree.
+Expo includes CLI/build dependencies as production dependencies, so omit-dev
+does not establish what is in the shipped iOS binary. Its critical cross-spawn
+finding concerns Windows batch-file execution; npm ls places it under Expo CLI/
+spawn/debugger tooling, not an observed iPhone execution path. `ws` also appears
+under React Native/dev tooling; verify actual bundling/reachability before
+assigning shipped-runtime impact. Other findings include zod, glob, minimatch,
+node-forge and terser. No dependency versions, lockfiles, build 9 or paid build
+resources were changed. These need separate patch/reachability verification;
+passing app tests is not a vulnerability-clearance claim. Do not run npm's
+suggested major SDK downgrade as an automatic fix.
+
+Advisories:
+[ws](https://github.com/advisories/GHSA-37g9-w4hg-h9qr),
+[cross-spawn](https://github.com/advisories/GHSA-ghv9-86vm-4v8m).
+Local audit JSON: `/tmp/recompone-launch-runtime-audit.json` and
+`/tmp/recompone-launch-native-runtime-audit.json` (temporary, not committed).
+
 Latest authorized setup changes: added subscription group 22372382, Monthly
 6810363138 and Annual 6810364460 to the existing iOS draft. Apple's draft modal
 now shows **Items Ready to Submit (4)**: app 1.0/build 9, group and two
