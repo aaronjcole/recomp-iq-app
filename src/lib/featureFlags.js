@@ -5,11 +5,8 @@ export function enabledFromEnvironment(value) {
 }
 
 export const featureFlags = Object.freeze({
-  // Photo analysis (food photo and body composition) has no build-time flag:
-  // each entry point follows its backend Secret, ENABLE_FOOD_PHOTO_SCAN or
-  // ENABLE_BODY_COMPOSITION_SCAN, exposed by getPremiumAccess as releaseFlags.
-  // The analysis and upload functions enforce the same Secrets, so a build
-  // cannot show a flow the deployment refuses.
+  // AI photo analysis is hard-disabled by shared/aiPhotoScanRelease.js for
+  // launch. Secrets and Premium/tester access cannot override that code lock.
   // Crash + minimal funnel telemetry. Off by default; network delivery also
   // requires VITE_TELEMETRY_ENDPOINT, so nothing leaves the device until the
   // deployment has opted in and declared it (Play Data Safety).

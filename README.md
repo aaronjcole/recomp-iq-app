@@ -58,14 +58,25 @@ VITE_BASE44_APP_BASE_URL=https://your-app.base44.app
 
 `VITE_BASE44_APP_BASE_URL` tells the Base44 Vite plugin where to send local `/api` requests. Point it at your deployed Base44 app URL when you want the local frontend to use the hosted backend.
 
-Body-composition analysis has a single switch, the app Secret `ENABLE_BODY_COMPOSITION_SCAN=true`,
+**December 2 launch override:** AI food-photo and body-composition scans are deferred.
+`base44/shared/aiPhotoScanRelease.js` hard-locks both off, regardless of Secrets,
+Premium or tester access. Upload and analysis handlers reject before reading the
+body or initializing the SDK; the client also clamps stale server flags to false.
+The UI shows Coming soon, with no scan file picker. Publish `getPremiumAccess`,
+`uploadAnalysisPhoto`, `analyzeFoodPhoto`, `analyzeBodyComposition` and the frontend
+together through the usual GitHub → Base44 publish workflow. Removing this lock
+requires a reviewed migration/privacy decision, not simply setting a Secret.
+Existing Premium entitlements and on-device photo comparisons are unchanged.
+Older private files are not deleted by this change; route deletion through Support.
+
+The dormant body-composition implementation also checks the app Secret `ENABLE_BODY_COMPOSITION_SCAN=true`,
 and no Vite build variable. Set it only where private file retention, deletion, and AI-processing
 behavior have been accepted. `getPremiumAccess` exposes it to the client as
 `releaseFlags.bodyCompositionScan`, which shows the scan in Progress to accounts with the visual
 progress Premium feature. While it is off, `analyzeBodyComposition` refuses every request and
 `uploadAnalysisPhoto` refuses every `body_composition` upload.
 
-Food-photo analysis has a single switch, the app Secret `ENABLE_FOOD_PHOTO_SCAN=true`, and no
+The dormant food-photo implementation also checks the app Secret `ENABLE_FOOD_PHOTO_SCAN=true`, and no
 Vite build variable. Keep it unset until the same private-upload, deletion, provider-retention,
 consent, and Play Data Safety review is complete. `getPremiumAccess` exposes it to the client as
 `releaseFlags.foodPhotoScan`, which shows the entry point to accounts with the food-photo Premium

@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.48';
+import { AI_PHOTO_SCANS_ENABLED, aiPhotoScansUnavailable } from "../../shared/aiPhotoScanRelease.js";
 import { json, safeErrorDetails, statusOf } from "../../shared/httpUtils.js";
 import {
   ANALYSIS_UPLOAD_MAX_BYTES,
@@ -33,6 +34,8 @@ const ENABLED_PURPOSES = Object.freeze({
 });
 
 export default async function(req) {
+  // Reject before reading a body, initializing the SDK, reserving quota or storing a file.
+  if (!AI_PHOTO_SCANS_ENABLED) return aiPhotoScansUnavailable(req);
   if (req.method !== "POST") {
     return json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "POST" } });
   }

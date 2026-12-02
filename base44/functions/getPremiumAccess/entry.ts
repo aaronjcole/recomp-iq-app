@@ -1,15 +1,14 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.48';
+import { AI_PHOTO_SCANS_ENABLED } from "../../shared/aiPhotoScanRelease.js";
 import { resolvePremiumAccess } from "../../shared/premiumDomain.js";
 import { loadPremiumAccessRecords } from "../../shared/entitlementAccess.js";
 
-// The only switches for the two photo analyses: the UI shows each entry point
-// from these booleans, and analyzeBodyComposition / analyzeFoodPhoto /
-// uploadAnalysisPhoto enforce the same Secrets, so the UI can never offer a
-// flow the backend would refuse.
+// The launch code lock takes precedence over legacy deployment Secrets.
+// All upload/analysis handlers enforce it before reading a request body.
 const BODY_COMPOSITION_SCAN_ENABLED =
-  Deno.env.get("ENABLE_BODY_COMPOSITION_SCAN") === "true";
+  AI_PHOTO_SCANS_ENABLED && Deno.env.get("ENABLE_BODY_COMPOSITION_SCAN") === "true";
 const FOOD_PHOTO_SCAN_ENABLED =
-  Deno.env.get("ENABLE_FOOD_PHOTO_SCAN") === "true";
+  AI_PHOTO_SCANS_ENABLED && Deno.env.get("ENABLE_FOOD_PHOTO_SCAN") === "true";
 
 function statusOf(error) {
   return error?.status ?? error?.response?.status;

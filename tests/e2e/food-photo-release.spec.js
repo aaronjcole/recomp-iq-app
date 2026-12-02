@@ -2,10 +2,7 @@ import { test, expect } from "@playwright/test";
 import { installAuthenticatedBase44, watchPageErrors } from "./support/base44.js";
 import { PREMIUM_TESTER_ACCESS } from "./support/fixtures.js";
 
-// The Fuel tab offers food-photo estimates only when the backend Secret
-// ENABLE_FOOD_PHOTO_SCAN is on (getPremiumAccess releaseFlags.foodPhotoScan)
-// AND the account holds the food-photo feature. Either alone must not show a
-// button that analyzeFoodPhoto / uploadAnalysisPhoto would refuse.
+// A stale server response or Premium entitlement cannot override the launch lock.
 const access = ({ released, entitled }) => ({
   ...PREMIUM_TESTER_ACCESS,
   releaseFlags: { ...PREMIUM_TESTER_ACCESS.releaseFlags, foodPhotoScan: released },
@@ -13,7 +10,7 @@ const access = ({ released, entitled }) => ({
 });
 
 for (const { released, entitled, visible } of [
-  { released: true, entitled: true, visible: true },
+  { released: true, entitled: true, visible: false },
   { released: false, entitled: true, visible: false },
   { released: true, entitled: false, visible: false }
 ]) {
@@ -29,6 +26,9 @@ for (const { released, entitled, visible } of [
 
     // The barcode button shares the Scan food card, so it proves the card rendered.
     await expect(page.getByRole("button", { name: "Barcode", exact: true }).first()).toBeVisible();
+    await page.getByRole("tab", { name: "Tools", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "AI food-photo scans", exact: true })).toBeVisible();
+    await expect(page.getByText("Coming soon", { exact: true })).toBeVisible();
     const snap = page.getByRole("button", { name: "Snap food", exact: true });
     if (visible) {
       await expect(snap).toHaveCount(1);

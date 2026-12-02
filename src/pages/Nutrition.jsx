@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { useRecomp } from "@/lib/RecompContext";
 import { useLoggingDate } from "@/lib/LoggingDateContext";
 import FoodEntryComposer from "@/components/nutrition/FoodEntryComposer";
+import AIScanComingSoon from "@/components/common/AIScanComingSoon";
 import RecipeLibrary from "@/components/nutrition/RecipeLibrary";
 import { createFoodDraft, validFoodDraft } from "@/lib/foodEntryDraft";
 import { formatWeekdayName } from "@/lib/loggingDateUtils";
@@ -627,6 +628,8 @@ export default function Nutrition() {
               </div>
             </CardContent>
           </Card>
+
+          <AIScanComingSoon />
 
           {/* Macro breakdown + Custom targets */}
           <Card ref={detailsRef} className="scroll-mt-4 bg-panel border-line">

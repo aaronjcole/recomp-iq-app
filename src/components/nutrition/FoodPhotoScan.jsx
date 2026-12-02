@@ -4,8 +4,15 @@ import { base44 } from "@/api/base44Client";
 import { uploadPrivateAnalysisImage, validateAnalysisImage } from "@/lib/analysisImages";
 import { Button } from "@/components/ui/button";
 import { X, Camera, LoaderCircle, Plus, Bookmark, RefreshCw, Sparkles } from "lucide-react";
+import AIScanComingSoon from "@/components/common/AIScanComingSoon";
+import { AI_PHOTO_SCANS_ENABLED } from "../../../base44/shared/aiPhotoScanRelease.js";
 
-export default function FoodPhotoScan({ onClose, onResult, onManual = undefined, reviewLabel = "Review food" }) {
+export default function FoodPhotoScan(props) {
+  if (!AI_PHOTO_SCANS_ENABLED) return <AIScanComingSoon onClose={props.onClose} />;
+  return <EnabledFoodPhotoScan {...props} />;
+}
+
+function EnabledFoodPhotoScan({ onClose, onResult, onManual = undefined, reviewLabel = "Review food" }) {
   const inputRef = useRef(null);
   const dialogRef = useRef(null);
   const closeButtonRef = useRef(null);

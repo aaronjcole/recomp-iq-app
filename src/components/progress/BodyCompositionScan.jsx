@@ -8,6 +8,8 @@ import PremiumBadge from "@/components/premium/PremiumBadge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { TriangleAlert, Camera, LoaderCircle, RefreshCw, ScanLine, X } from "lucide-react";
+import AIScanComingSoon from "@/components/common/AIScanComingSoon";
+import { AI_PHOTO_SCANS_ENABLED } from "../../../base44/shared/aiPhotoScanRelease.js";
 
 const POSES = Object.freeze([
   { key: "front", label: "Front" },
@@ -33,6 +35,11 @@ function formatRange(low, high, suffix = "") {
 }
 
 export default function BodyCompositionScan() {
+  if (!AI_PHOTO_SCANS_ENABLED) return <AIScanComingSoon bodyComposition />;
+  return <EnabledBodyCompositionScan />;
+}
+
+function EnabledBodyCompositionScan() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [photos, setPhotos] = useState(EMPTY_PHOTOS);

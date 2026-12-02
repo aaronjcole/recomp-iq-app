@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.48';
+import { AI_PHOTO_SCANS_ENABLED, aiPhotoScansUnavailable } from "../../shared/aiPhotoScanRelease.js";
 import {
   BODY_COMPOSITION_RESPONSE_SCHEMA,
   BodyCompositionRequestError,
@@ -53,6 +54,7 @@ async function ownedRecords(base44, entityName, userId, sort, limit) {
 }
 
 export default async function(req) {
+  if (!AI_PHOTO_SCANS_ENABLED) return aiPhotoScansUnavailable(req);
   if (req.method !== "POST") {
     return json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "POST" } });
   }

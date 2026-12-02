@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { EMPTY_PREMIUM_ACCESS, PREMIUM_FEATURES } from "../../base44/shared/premiumDomain";
+import { AI_PHOTO_SCANS_ENABLED } from "../../base44/shared/aiPhotoScanRelease.js";
 
 const PremiumAccessContext = createContext(null);
 
@@ -30,8 +31,8 @@ function normalizeResponse(result) {
       Object.values(PREMIUM_FEATURES).map((feature) => [feature, access.features[feature] === true])
     ),
     releaseFlags: {
-      bodyCompositionScan: access.releaseFlags?.bodyCompositionScan === true,
-      foodPhotoScan: access.releaseFlags?.foodPhotoScan === true
+      bodyCompositionScan: AI_PHOTO_SCANS_ENABLED && access.releaseFlags?.bodyCompositionScan === true,
+      foodPhotoScan: AI_PHOTO_SCANS_ENABLED && access.releaseFlags?.foodPhotoScan === true
     },
     products: Array.isArray(access.products)
       ? access.products.filter((product) => typeof product === "string")

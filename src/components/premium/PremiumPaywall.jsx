@@ -38,7 +38,7 @@ const PAYWALL_FEATURES = [
   { icon: Sparkles, title: "Weekly Autopilot review" },
   { icon: TrendingUp, title: "Advanced cross-signal insights" },
   ...(featureFlags.lifestyleCoach ? [{ icon: Bot, title: "Lifestyle Coach" }] : []),
-  { icon: ScanLine, title: "Visual Progress tools" }
+  { icon: ScanLine, title: "On-device photo comparisons" }
 ];
 
 function isNativePurchase(value) {
@@ -237,9 +237,9 @@ export default function PremiumPaywall({ restoreOnly = false } = {}) {
                 <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal/15 text-teal">
                   <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
-                <span className="flex items-center gap-2 text-sm">
-                  <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                  {title}
+                <span className="flex min-w-0 flex-1 items-start gap-2 text-sm">
+                  <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <span className="min-w-0 break-words">{title}</span>
                 </span>
               </li>
             ))}

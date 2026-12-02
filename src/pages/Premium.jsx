@@ -52,11 +52,10 @@ const FEATURES = [
     icon: ScanLine,
     title: "Visual progress tools",
     actionLabel: "Open visual progress tools",
-    description: "Private, on-device comparisons plus an optional AI-assisted body-composition range—not a medical measurement.",
+    description: "Private, on-device photo comparisons. No image upload or AI body-composition estimate.",
     to: "/progress?section=photos",
     preview: [
-      { value: "On-device", label: "Private comparison" },
-      { value: "Optional", label: "AI-assisted range" }
+      { value: "On-device", label: "Private comparison" }
     ]
   },
   {
@@ -73,20 +72,8 @@ const FEATURES = [
   }
 ];
 
-// The AI body-composition range exists only while the ENABLE_BODY_COMPOSITION_SCAN
-// Secret is on (getPremiumAccess releaseFlags); without it the catalog must not
-// promise it.
-function presentFeature(feature, releaseFlags) {
-  if (feature.key !== PREMIUM_FEATURES.VISUAL_PROGRESS || releaseFlags?.bodyCompositionScan) return feature;
-  return {
-    ...feature,
-    description: "Private, on-device comparisons—not a medical measurement.",
-    preview: feature.preview.filter((item) => item.label !== "AI-assisted range")
-  };
-}
-
 export default function Premium() {
-  const { canAccess, hasBundleAccess, testerAccess, isLoading, isUnavailable, releaseFlags } = usePremiumAccess();
+  const { canAccess, hasBundleAccess, testerAccess, isLoading, isUnavailable } = usePremiumAccess();
 
   return (
     <div className="min-w-0 space-y-5 break-words">
@@ -114,9 +101,13 @@ export default function Premium() {
 
       <PremiumPaywall restoreOnly={hasBundleAccess || testerAccess} />
 
+      <p className="text-sm text-muted-foreground">
+        AI food-photo and body-composition scans are coming soon. They are unavailable in this release and are not included with Premium.
+      </p>
+
       <div className="space-y-3" aria-label="Premium feature catalog">
         {FEATURES.filter((feature) => feature.key !== PREMIUM_FEATURES.AI_LIFESTYLE_COACH || featureFlags.lifestyleCoach).map((feature) => {
-          const { key, icon: Icon, title, actionLabel, description, to, preview } = presentFeature(feature, releaseFlags);
+          const { key, icon: Icon, title, actionLabel, description, to, preview } = feature;
           const available = canAccess(key);
           return (
             <Card key={key} className="border-line bg-panel">

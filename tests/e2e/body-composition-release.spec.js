@@ -13,7 +13,7 @@ const access = ({ released, entitled }) => ({
 });
 
 for (const { released, entitled, visible } of [
-  { released: true, entitled: true, visible: true },
+  { released: true, entitled: true, visible: false },
   { released: false, entitled: true, visible: false },
   { released: true, entitled: false, visible: false }
 ]) {
@@ -31,6 +31,9 @@ for (const { released, entitled, visible } of [
     await accessLoaded;
     await page.getByRole("tab", { name: "Photos" }).click();
     await expect(page.getByRole("tabpanel", { name: "Photos" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "AI body-composition scans", exact: true })).toBeVisible();
+    await expect(page.getByText("Coming soon", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Estimate a range", exact: true })).toHaveCount(0);
 
     const scan = page.getByRole("heading", { level: 2, name: "AI body-composition range" });
     if (visible) {
@@ -48,7 +51,8 @@ for (const { released, entitled, visible } of [
     await page.goto("/more/premium");
     const preview = page.getByRole("group", { name: "Visual progress tools preview" });
     await expect(preview.getByText("On-device", { exact: true })).toBeVisible();
-    await expect(preview.getByText("AI-assisted range", { exact: true })).toHaveCount(released ? 1 : 0);
+    await expect(preview.getByText("AI-assisted range", { exact: true })).toHaveCount(0);
+    await expect(page.getByText(/scans are coming soon/)).toBeVisible();
     assertNoPageErrors();
   });
 }

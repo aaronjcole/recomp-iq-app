@@ -529,7 +529,7 @@ test("the Premium catalog shows server-authorized tester access inside the More 
     ["Adaptive meal planning preview", "7 days", "1 list"],
     ["Adaptive training blocks preview", "4–6 weeks", "Final week"],
     ["Weekly Autopilot Review preview", "5 signals", "1 move"],
-    ["Visual progress tools preview", "On-device", "Optional"],
+    ["Visual progress tools preview", "On-device", "Private comparison"],
   ];
   for (const [name, firstValue, secondValue] of previewExpectations) {
     const preview = page.getByRole("group", { name });
@@ -721,12 +721,8 @@ test("Progress share uses an accessible modal and restores focus when closed", a
   assertNoPageErrors();
 });
 
-test("a Premium tester sees the deploy-enabled AI body-composition range in Progress", async ({ page }) => {
+test("a Premium tester cannot upload or analyze body photos during the launch deferral", async ({ page }) => {
   const assertNoPageErrors = watchPageErrors(page);
-  const tinyPng = Buffer.from(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9ZfN8AAAAASUVORK5CYII=",
-    "base64"
-  );
   const uploadRequests = [];
   const directUploads = [];
   page.on("request", (request) => {
@@ -738,48 +734,12 @@ test("a Premium tester sees the deploy-enabled AI body-composition range in Prog
 
   await page.goto("/progress");
   await page.getByRole("tab", { name: "Photos" }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "AI body-composition range" })).toBeVisible();
-  await expect(page.getByText(/cannot currently request immediate deletion/i)).toBeVisible();
-
-  const photoInputs = page.locator('input[type="file"][accept="image/jpeg,image/png,image/webp"]');
-  await expect(photoInputs).toHaveCount(3);
-  for (let index = 0; index < 3; index += 1) {
-    await photoInputs.nth(index).setInputFiles({
-      name: `pose-${index}.png`,
-      mimeType: "image/png",
-      buffer: tinyPng
-    });
-  }
-
-  const analyzeResponse = page.waitForResponse((response) =>
-    response.url().includes("/functions/analyzeBodyComposition")
-  );
-  await page.getByRole("button", { name: "Estimate a range" }).click();
-  const response = await analyzeResponse;
-  expect(response.request().method()).toBe("POST");
-  expect(response.status()).toBe(200);
-  // The mock echoes each uploaded filename, so this asserts the pose -> file
-  // association rather than the order three concurrent uploads happened to land
-  // in. pose-0 went into the front slot, pose-1 into side, pose-2 into back.
-  expect(response.request().postDataJSON()).toEqual({
-    photoRefs: {
-      front: "private/user-test/pose-0.png",
-      side: "private/user-test/pose-1.png",
-      back: "private/user-test/pose-2.png"
-    }
-  });
-  // Each photo went through the ownership-recording upload function (which the
-  // mock, like the backend, requires before it analyzes a reference).
-  expect(uploadRequests).toHaveLength(3);
-  for (const upload of uploadRequests) {
-    expect(upload.method()).toBe("POST");
-    expect(upload.postData() ?? "").toContain('name="purpose"');
-    expect(upload.postData() ?? "").toContain("body_composition");
-  }
+  await expect(page.getByRole("heading", { level: 2, name: "AI body-composition scans" })).toBeVisible();
+  await expect(page.getByText("Coming soon", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Estimate a range" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Open visual check" })).toBeVisible();
+  expect(uploadRequests).toHaveLength(0);
   expect(directUploads).toHaveLength(0);
-  await expect(page.getByText("18–22%")).toBeVisible();
-  await expect(page.getByText("141.2–148.4 lb")).toBeVisible();
-  await expect(page.getByText(/three views support a broad visual estimate/i)).toBeVisible();
 
   assertNoPageErrors();
 });

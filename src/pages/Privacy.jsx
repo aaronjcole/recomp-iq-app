@@ -12,18 +12,25 @@ export default function Privacy() {
       title="Privacy Policy"
       description="How RecompOne collects, uses, stores, and protects your personal data, health logs, and progress photos, plus your rights and account-deletion options."
       canonicalPath="/privacy"
-      updated="October 2026"
+      updated="December 2, 2026"
     >
       <H2>1. What we collect</H2>
+      <p>
+        Account information includes your email address, account identifier, and name when
+        provided. For App Store subscriptions, our backend verifies purchases with Apple and
+        stores account-linked product, transaction, entitlement status, and subscription timing
+        information to manage Premium and restores. Apple handles payment; RecompOne does not
+        receive your payment-card details.
+      </p>
       <p>
         When you create an account and complete onboarding, you provide profile details: age, sex,
         height, current and goal weight, goal, training and cardio days, job activity, average steps,
         and experience level. As you use the app, we store your daily logs (weight, calories, macros,
         steps, sleep, mood, waist), habits, exercise sessions, strength logs, weekly check-ins, and
         decision history. Photos added to your progress timeline are stored locally on your device
-        and are not uploaded. If you choose a food-photo or body-composition scan, that photo is
-        uploaded to private storage and shared with our AI inference provider through a temporary
-        signed link for analysis.
+        and are not uploaded. AI food-photo and body-composition scans are coming soon and are
+        unavailable in this release: their photo-upload and analysis paths are disabled for all
+        accounts, including Premium and testers. Barcode scanning is separate from AI photo analysis.
       </p>
       <p>
         When you use AI Coach, your message, recent conversation, and relevant RecompOne profile,
@@ -50,30 +57,45 @@ export default function Privacy() {
         display your progress. Reported AI replies are used to investigate safety, quality, and
         policy concerns. We do not sell your data.
       </p>
+      <p>
+        RecompOne uses Base44 for hosted account records and backend processing. Base44 states
+        that data on non-Enterprise plans may be used to train AI models, with no training opt-out
+        on those plans. This can include information stored through app forms and account records;
+        disabling photo scans does not exclude those records. We have not obtained a binding
+        exclusion for this app and do not claim that hosted fitness data or AI requests are
+        excluded from training. See{" "}
+        <a className="text-teal underline underline-offset-2" href="https://docs.base44.com/Community-and-support/Privacy-and-security">
+          Base44&apos;s published data-use terms
+        </a>.
+      </p>
 
       <H2>3. Storage &amp; retention</H2>
       <p>
         Your account records are stored in our hosted database and encrypted in transit. We retain
-        them while your account is active. Deleting your account removes those hosted records and
-        progress photos stored by RecompOne in the current browser or app installation. Operational
+        them while your account is active. The account-deletion workflow requests deletion of your
+        hosted records and removes progress photos stored by RecompOne in the current browser or
+        app installation; it cannot erase photos in other installations or copies you exported.
+        Base44 may retain platform activity logs, analytics and database backups separately from
+        app records, and builders cannot directly delete every such copy. Operational
         copies of AI requests and responses—including Coach messages, relevant account context,
         generated replies, and files submitted for optional AI analysis—may remain temporarily in
-        provider backups or security logs under the provider&apos;s limited retention process. Support
-        cannot currently request immediate deletion of a private file uploaded for optional photo
-        analysis, so that file remains subject to Base44 and the inference provider&apos;s retention
-        controls. This limitation is disclosed before each body-composition scan. Support
-        will identify any retention that applies to a deletion request and its applicable period;
-        retained data is not used to continue providing a deleted account. We normally complete verified
-        deletion requests within 30 days and notify the requester when complete or when a disclosed
-        legal, security, fraud-prevention, or provider-backup exception applies. AI response reports
-        are retained while your account is active and are included in this account-deletion process
-        and timeline, subject to the same disclosed exceptions.
+        provider backups or security logs. We have not confirmed fixed retention periods for all
+        Base44 and inference-provider copies, and cannot guarantee immediate or complete removal
+        from those systems. For any private scan files uploaded in earlier testing, RecompOne
+        cannot currently request immediate deletion through a self-service API. Base44 Customer
+        Care must handle the file-deletion request separately; a deletion deadline has not been
+        confirmed. Deleting an AnalysisUpload database record does not itself delete its underlying
+        file. No new scan files can be uploaded through the disabled RecompOne scan paths in this
+        release. We aim to respond to verified deletion requests within 30 days, but that response
+        target is not a promise that provider files, logs, or backups have been purged. We will
+        explain confirmed outcomes and outstanding provider limitations. AI response reports are
+        included in the hosted account-record deletion process, subject to provider retention.
       </p>
 
       <H2>4. Sharing</H2>
       <p>
         We share data only with service providers that help us operate (e.g., hosting, AI inference)
-        under appropriate confidentiality obligations, or when required by law. Aggregated,
+        subject to their applicable terms, including the Base44 training terms above, or when required by law. Aggregated,
         de-identified analytics may be used to improve the product.
       </p>
       <p>

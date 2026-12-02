@@ -60,10 +60,10 @@ test("body composition photos use private upload while analysis stays behind the
   // and the entitlement both allow it; there is no build flag to OR in.
   assert.match(progress, /\{releaseFlags\.bodyCompositionScan\s*&&\s*canAccess\(PREMIUM_FEATURES\.VISUAL_PROGRESS\)\s*&&\s*\(/);
   assert.equal((progress.match(/<BodyCompositionScan\b/g) ?? []).length, 1, "a single, gated render site");
-  assert.match(premium, /AI-assisted body-composition range/i);
-  // The catalog only promises the AI range while the release flag is on.
-  assert.match(premium, /releaseFlags\?\.bodyCompositionScan\) return feature;/);
-  assert.match(premium, /presentFeature\(feature, releaseFlags\)/);
+  assert.match(component, /if \(!AI_PHOTO_SCANS_ENABLED\) return <AIScanComingSoon bodyComposition/);
+  assert.match(premium, /scans are coming soon/);
+  assert.match(premium, /not included with Premium/);
+  assert.doesNotMatch(premium, /label: "AI-assisted range"/);
 });
 
 test("privacy policy discloses the accepted private-file deletion limitation", () => {

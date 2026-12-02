@@ -61,7 +61,7 @@ test("analysis images keep signed URL creation and paid inference on the server"
   );
 });
 
-test("analysis images upload through the ownership-recording backend function", async () => {
+test("analysis image helper refuses uploads without making any backend call", async () => {
   const calls = [];
   const functions = {
     async invoke(name, payload) {
@@ -70,11 +70,10 @@ test("analysis images upload through the ownership-recording backend function", 
     }
   };
 
-  assert.equal(
-    await uploadPrivateAnalysisImage(functions, validFile, "food_photo"),
-    "private/user/image.jpg"
-  );
-  assert.deepEqual(calls, [["uploadAnalysisPhoto", { file: validFile, purpose: "food_photo" }]]);
+  for (const purpose of ["food_photo", "body_composition"]) {
+    await assert.rejects(() => uploadPrivateAnalysisImage(functions, validFile, purpose), /coming soon/i);
+  }
+  assert.deepEqual(calls, []);
 
   // A direct Core.UploadPrivateFile upload would have no ownership record, so
   // the analyze functions would refuse it; the client must not use it.
@@ -82,15 +81,15 @@ test("analysis images upload through the ownership-recording backend function", 
   assert.doesNotMatch(client, /UploadPrivateFile\(/);
 });
 
-test("analysis upload fails closed when the backend omits a private reference", async () => {
+test("analysis upload fails closed before even an invalid file or backend response is read", async () => {
   const functions = {
     async invoke() {
-      return { data: {} };
+      throw new Error("must never reach the backend");
     }
   };
 
   await assert.rejects(
-    () => uploadPrivateAnalysisImage(functions, validFile, "food_photo"),
-    /private image upload/i
+    () => uploadPrivateAnalysisImage(functions, null, "food_photo"),
+    /coming soon/i
   );
 });

@@ -1,3 +1,5 @@
+import { AI_PHOTO_SCANS_ENABLED, AI_PHOTO_SCANS_MESSAGE } from "../../base44/shared/aiPhotoScanRelease.js";
+
 export const ANALYSIS_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 export const ANALYSIS_URL_TTL_SECONDS = 300;
 
@@ -31,6 +33,7 @@ export function validateAnalysisImage(file) {
  * @param {"food_photo" | "body_composition"} purpose
  */
 export async function uploadPrivateAnalysisImage(functions, file, purpose) {
+  if (!AI_PHOTO_SCANS_ENABLED) throw new Error(AI_PHOTO_SCANS_MESSAGE);
   validateAnalysisImage(file);
 
   const response = await functions.invoke("uploadAnalysisPhoto", { file, purpose });

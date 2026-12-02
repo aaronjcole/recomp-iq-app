@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.48';
+import { AI_PHOTO_SCANS_ENABLED, aiPhotoScansUnavailable } from "../../shared/aiPhotoScanRelease.js";
 import {
   FOOD_PHOTO_RESPONSE_SCHEMA,
   FOOD_PHOTO_ITEMS_SCHEMA,
@@ -34,6 +35,7 @@ const FOOD_PHOTO_SCAN_DISABLED =
   Deno.env.get("ENABLE_FOOD_PHOTO_SCAN") !== "true";
 
 export default async function(req) {
+  if (!AI_PHOTO_SCANS_ENABLED) return aiPhotoScansUnavailable(req);
   if (req.method !== "POST") {
     return json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "POST" } });
   }

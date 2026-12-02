@@ -16,7 +16,7 @@ export default function DeleteAccount() {
       title="Delete your RecompOne account"
       description="Step-by-step instructions to delete your RecompOne account from the app or by email request, plus what happens to your data after deletion."
       canonicalPath="/delete-account"
-      updated="August 2026"
+      updated="December 2, 2026"
     >
       <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 flex items-start gap-3">
         <Trash2 className="w-5 h-5 text-destructive shrink-0 mt-0.5" aria-hidden="true" />
@@ -54,10 +54,10 @@ export default function DeleteAccount() {
         Requests are handled at <a className="text-teal underline underline-offset-2" href={ACCOUNT_DELETION_MAILTO}>{SUPPORT_EMAIL}</a>.
       </p>
       <p>
-        We acknowledge requests promptly, normally complete verified requests within 30 days,
-        and email you when the request is complete. If a legal, security, fraud-prevention, or
-        provider-backup exception applies, our reply will explain what is retained and the
-        applicable retention period.
+        We aim to respond to verified requests within 30 days and explain which deletion steps
+        are complete and which remain outstanding. This response target is not a guarantee that
+        provider files, logs, or backups have been purged. We will describe confirmed retention
+        periods and any provider limitations that remain unresolved.
       </p>
 
       <H2>Retention after deletion</H2>
@@ -66,10 +66,11 @@ export default function DeleteAccount() {
         <p>
           Hosted account records are removed through the deletion workflow. Operational copies of
           AI requests and responses—including Coach messages, relevant account context, generated
-          replies, and files submitted for optional AI analysis—may remain temporarily in provider
-          backups or security logs under the provider&apos;s limited retention process. Support will
-          identify any retention that applies to your request and its applicable period; retained
-          data is not used to continue providing a deleted account.
+          replies, and files submitted during earlier AI scan testing—may remain in provider
+          backups or security logs. Fixed retention periods are not confirmed for all such copies.
+          AI photo scans and their upload paths are disabled in this release. Deleting a scan&apos;s
+          database record does not delete its underlying private file; those historical files
+          require a separate request to Base44 Customer Care, without a confirmed deletion deadline.
         </p>
       </div>
 

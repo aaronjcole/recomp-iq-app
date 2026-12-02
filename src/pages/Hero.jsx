@@ -45,7 +45,7 @@ const PREMIUM_FEATURES = [
   {
     icon: ScanLine,
     title: "Visual progress tools",
-    body: "Compare photos privately on your device, with an optional AI-assisted body-composition range for eligible testers."
+    body: "Compare photos privately on your device. AI photo scans are coming soon and are not included in this release."
   }
 ];
 
@@ -153,7 +153,7 @@ export default function Hero({ preview }) {
 
             <div className="flex flex-col gap-3 border-t border-lineSoft p-6 sm:flex-row sm:items-center sm:justify-between sm:px-9">
               <p className="text-xs text-muted-foreground">
-                AI-assisted estimates are educational, optional, and never medical measurements.
+                AI photo scans are unavailable in this release. RecompOne provides general fitness guidance, not medical measurements.
               </p>
               <Link
                 to="/register"

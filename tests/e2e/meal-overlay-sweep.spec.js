@@ -185,37 +185,18 @@ test("manual library save locks its draft and excludes an overlapping review act
   } finally { pending.release(); }
 });
 
-for (const unable of [false, true]) {
-  test(`short photo-scanner ${unable ? "error recovery" : "preview and results"} controls remain reachable`, async ({ page }) => {
+for (const width of [320, 390]) {
+  test(`deferred photo-scanner notice and close control fit at ${width}px`, async ({ page }) => {
     await installAuthenticatedBase44(page);
     const noErrors = watchPageErrors(page);
-    await page.setViewportSize({ width: 320, height: 320 });
-    await page.route("**/functions/uploadAnalysisPhoto", (route) => route.fulfill({ json: { file_uri: "private/test/food.png" } }));
-    await page.route("**/functions/analyzeFoodPhoto", (route) => route.fulfill({ json: unable
-      ? { estimate_status: "unable_to_estimate", notes: "The image is unclear. ".repeat(30) }
-      : { version: 2, estimate_status: "estimated", items: [
-        { name: "A long meal name with plenty of ingredients and descriptions", serving_description: "1 plate", calories: 330, protein_g: 22, carbs_g: 40, fat_g: 8, confidence: "moderate" },
-        { name: "Rice", serving_description: "1 cup", calories: 200, protein_g: 4, carbs_g: 44, fat_g: 1 }
-      ] }
-    }));
+    await page.setViewportSize({ width, height: 320 });
     await page.goto("/tests/e2e/fixtures/food-photo.html");
-    await page.locator('input[type="file"]').setInputFiles({
-      name: "meal.png", mimeType: "image/png",
-      buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5WQAAAAASUVORK5CYII=", "base64")
-    });
-    await page.getByRole("checkbox").check();
-    const estimate = page.getByRole("button", { name: "Estimate macros", exact: true });
-    await estimate.scrollIntoViewIfNeeded();
-    await expect.poll(() => clickableCenter(estimate)).toBe(true);
-    await estimate.click();
-    const action = page.getByRole("button", { name: unable ? "Try another photo" : "Review food", exact: true });
-    // The estimate button unmounted; Tab must not escape to the page beneath.
-    await page.evaluate(() => document.activeElement?.blur());
-    await page.keyboard.press("Tab");
-    await expect(page.getByRole("button", { name: "Close", exact: true })).toBeFocused();
+    await expect(page.getByText("Coming soon", { exact: true })).toBeVisible();
+    await expect(page.locator('input[type="file"]')).toHaveCount(0);
+    const action = page.getByRole("button", { name: "Close", exact: true });
     await action.scrollIntoViewIfNeeded();
     await expect.poll(() => clickableCenter(action)).toBe(true);
-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     noErrors();
   });
 }

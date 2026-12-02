@@ -15,6 +15,7 @@ import TrendsDashboard from "@/components/progress/TrendsDashboard";
 import ProgressInsightsCard from "@/components/progress/ProgressInsightsCard";
 import NutritionReport from "@/components/progress/NutritionReport";
 import PremiumBadge from "@/components/premium/PremiumBadge";
+import AIScanComingSoon from "@/components/common/AIScanComingSoon";
 import PullToRefresh from "@/components/common/PullToRefresh";
 import { usePremiumAccess } from "@/lib/PremiumAccessContext";
 import { PREMIUM_FEATURES } from "../../base44/shared/premiumDomain";
@@ -259,6 +260,8 @@ export default function Progress() {
               <BodyCompositionScan />
             </Suspense>
           )}
+
+          {!releaseFlags.bodyCompositionScan && <AIScanComingSoon bodyComposition />}
 
           <Card className="border-line bg-panel">
             <CardContent className="flex gap-3 p-5">
